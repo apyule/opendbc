@@ -28,7 +28,7 @@ static const LongitudinalLimits HYUNDAI_LONG_LIMITS = {
 #define HYUNDAI_COMMON_TX_MSGS(scc_bus) \
   {0x340, 0,       8, .check_relay = true},   /* LKAS11 Bus 0                              */ \
   {0x4F1, (scc_bus), 4, .check_relay = false},  /* CLU11 Bus 0 (radar-SCC) or 2 (camera-SCC) */ \
-  {0x485, 0,       4, .check_relay = true},   /* LFAHDA_MFC Bus 0                          */ \
+  {0x485, 0,       8, .check_relay = true},   /* LFAHDA_MFC Bus 0                          */ \
 
 #define HYUNDAI_LONG_COMMON_TX_MSGS(scc_bus) \
   HYUNDAI_COMMON_TX_MSGS(scc_bus) \
@@ -310,8 +310,30 @@ static safety_config hyundai_init(uint16_t param) {
     HYUNDAI_COMMON_TX_MSGS(2)
   };
 
+  static const CanMsg HYUNDAI_CAMERA_SCC_ISLA_TX_MSGS[] = {
+    HYUNDAI_COMMON_TX_MSGS(2)
+    {0x53E, 0, 8, .check_relay = true},  // LKAS12 Bus 0
+  };
+
+  static const CanMsg HYUNDAI_CAMERA_SCC_ISLA_42D_TX_MSGS[] = {
+    HYUNDAI_COMMON_TX_MSGS(2)
+    {0x53E, 0, 8, .check_relay = true},  // LKAS12 Bus 0
+    {0x42D, 0, 8, .check_relay = true},  // CAM_0x42d Bus 0
+  };
+
   static const CanMsg HYUNDAI_CAMERA_SCC_LONG_TX_MSGS[] = {
     HYUNDAI_LONG_COMMON_TX_MSGS(2)
+  };
+
+  static const CanMsg HYUNDAI_CAMERA_SCC_LONG_ISLA_TX_MSGS[] = {
+    HYUNDAI_LONG_COMMON_TX_MSGS(2)
+    {0x53E, 0, 8, .check_relay = true},  // LKAS12 Bus 0
+  };
+
+  static const CanMsg HYUNDAI_CAMERA_SCC_LONG_ISLA_42D_TX_MSGS[] = {
+    HYUNDAI_LONG_COMMON_TX_MSGS(2)
+    {0x53E, 0, 8, .check_relay = true},  // LKAS12 Bus 0
+    {0x42D, 0, 8, .check_relay = true},  // CAM_0x42d Bus 0
   };
 
   static const CanMsg HYUNDAI_LONG_ESCC_TX_MSGS[] = {
@@ -364,7 +386,13 @@ static safety_config hyundai_init(uint16_t param) {
     if (safety_setup.hyundai_escc) {
       SET_TX_MSGS(HYUNDAI_LONG_ESCC_TX_MSGS, ret);
     } else if (safety_setup.hyundai_camera_scc) {
-      SET_TX_MSGS(HYUNDAI_CAMERA_SCC_LONG_TX_MSGS, ret);
+      if (safety_setup.hyundai_mute_isla_lkas12 && safety_setup.hyundai_mute_isla_42d) {
+        SET_TX_MSGS(HYUNDAI_CAMERA_SCC_LONG_ISLA_42D_TX_MSGS, ret);
+      } else if (safety_setup.hyundai_mute_isla_lkas12) {
+        SET_TX_MSGS(HYUNDAI_CAMERA_SCC_LONG_ISLA_TX_MSGS, ret);
+      } else {
+        SET_TX_MSGS(HYUNDAI_CAMERA_SCC_LONG_TX_MSGS, ret);
+      }
     } else {
       SET_TX_MSGS(HYUNDAI_LONG_TX_MSGS, ret);
     }
@@ -377,7 +405,13 @@ static safety_config hyundai_init(uint16_t param) {
       HYUNDAI_LDA_BUTTON_ADDR_CHECK
     };
 
-    ret = BUILD_SAFETY_CFG(hyundai_cam_scc_rx_checks, HYUNDAI_CAMERA_SCC_TX_MSGS);
+    if (safety_setup.hyundai_mute_isla_lkas12 && safety_setup.hyundai_mute_isla_42d) {
+      ret = BUILD_SAFETY_CFG(hyundai_cam_scc_rx_checks, HYUNDAI_CAMERA_SCC_ISLA_42D_TX_MSGS);
+    } else if (safety_setup.hyundai_mute_isla_lkas12) {
+      ret = BUILD_SAFETY_CFG(hyundai_cam_scc_rx_checks, HYUNDAI_CAMERA_SCC_ISLA_TX_MSGS);
+    } else {
+      ret = BUILD_SAFETY_CFG(hyundai_cam_scc_rx_checks, HYUNDAI_CAMERA_SCC_TX_MSGS);
+    }
   } else {
     static const RxCheck hyundai_rx_checks[] = {
        HYUNDAI_COMMON_RX_CHECKS

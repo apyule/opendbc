@@ -150,6 +150,10 @@ class CarInterface(CarInterfaceBase):
 
     if candidate == CAR.KIA_OPTIMA_G4_FL:
       ret.steerActuatorDelay = 0.2
+    elif candidate == CAR.HYUNDAI_KONA_2ND_GEN and ret.flags & HyundaiFlags.HYBRID:
+      ret.wheelSpeedFactor = 1.038
+    elif candidate == CAR.HYUNDAI_ELANTRA_HEV_2024:
+      ret.wheelSpeedFactor = 1.018
 
     # Dashcam cars are missing a test route, or otherwise need validation
     # TODO: Optima Hybrid 2017 uses a different SCC12 checksum
@@ -205,6 +209,12 @@ class CarInterface(CarInterfaceBase):
 
       if 0x53E in fingerprint[2]:
         ret.flags |= HyundaiFlagsSP.HAS_LKAS12.value
+        if (stock_cp.flags & HyundaiFlags.CAMERA_SCC) and fingerprint[2][0x53E] == 8:
+          ret.flags |= (HyundaiFlagsSP.MUTE_ISLA_LKAS12 | HyundaiFlagsSP.SUPPRESS_DAW_LKAS12).value
+          ret.safetyParam |= HyundaiSafetyFlagsSP.MUTE_ISLA_LKAS12
+          if fingerprint[2].get(0x42D) == 8:
+            ret.flags |= HyundaiFlagsSP.MUTE_ISLA_42D.value
+            ret.safetyParam |= HyundaiSafetyFlagsSP.MUTE_ISLA_42D
 
     if ret.flags & HyundaiFlagsSP.CCNC and not lka_steering:
       ret.safetyParam |= HyundaiSafetyFlagsSP.CCNC
