@@ -15,6 +15,8 @@ class HyundaiSafetyFlagsSP:
   HAS_LDA_BUTTON = 4
   NON_SCC = 8
   CCNC = 16
+  MUTE_ISLA_LKAS12 = 32
+  MUTE_ISLA_42D = 64
 
 
 class HyundaiFlagsSP(IntFlag):
@@ -33,3 +35,8 @@ class HyundaiFlagsSP(IntFlag):
   SPEED_LIMIT_AVAILABLE = 2 ** 9  # platforms with speed limit data available
   HAS_LKAS12 = 2 ** 10
   CCNC = 2 ** 11
+  CAMERA_SCC_LKAS12 = 2 ** 12
+  HAS_CAM_0X42D = 2 ** 13
+  MUTE_ISLA_LKAS12 = 2 ** 14
+  SUPPRESS_DAW_LKAS12 = 2 ** 15
+  MUTE_ISLA_42D = 2 ** 16

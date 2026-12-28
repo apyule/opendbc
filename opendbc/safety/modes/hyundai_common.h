@@ -17,6 +17,8 @@ enum {
   HYUNDAI_PARAM_SP_HAS_LDA_BUTTON = 4,
   HYUNDAI_PARAM_SP_NON_SCC = 8,
   HYUNDAI_PARAM_SP_CCNC = 16,
+  HYUNDAI_PARAM_SP_MUTE_ISLA_LKAS12 = 32,
+  HYUNDAI_PARAM_SP_MUTE_ISLA_42D = 64,
 };
 
 static void hyundai_common_init(uint16_t param) {
@@ -41,6 +43,8 @@ static void hyundai_common_init(uint16_t param) {
   safety_setup.hyundai_has_lda_button = GET_FLAG(safety_setup.current_safety_param_sp, HYUNDAI_PARAM_SP_HAS_LDA_BUTTON);
   safety_setup.hyundai_non_scc = GET_FLAG(safety_setup.current_safety_param_sp, HYUNDAI_PARAM_SP_NON_SCC);
   safety_setup.hyundai_ccnc = GET_FLAG(safety_setup.current_safety_param_sp, HYUNDAI_PARAM_SP_CCNC);
+  safety_setup.hyundai_mute_isla_lkas12 = GET_FLAG(safety_setup.current_safety_param_sp, HYUNDAI_PARAM_SP_MUTE_ISLA_LKAS12);
+  safety_setup.hyundai_mute_isla_42d = GET_FLAG(safety_setup.current_safety_param_sp, HYUNDAI_PARAM_SP_MUTE_ISLA_42D);
 
   safety.hyundai_last_button_interaction = HYUNDAI_PREV_BUTTON_SAMPLES;
 

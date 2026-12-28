@@ -1175,6 +1175,10 @@ class SafetyTest(SafetyTestBase):
               # exceptions for common msgs across different hondas
               tx = list(filter(lambda m: m[0] not in [0x1FA, 0x30C, 0x33D, 0x33DB], tx))
 
+            if 'MuteISLA' in attr and 'MuteISLA' in current_test:
+              # LKAS12 (0x53E) and CAM_0x42d (0x42D) are shared across lateral and longitudinal CameraSCC MuteISLA modes
+              tx = list(filter(lambda m: m[0] not in [0x53E, 0x42D], tx))
+
             if attr.startswith('TestHyundaiLongitudinal'):
               # exceptions for common msgs across different Hyundai CAN platforms
               tx = list(filter(lambda m: m[0] not in [0x420, 0x50A, 0x389, 0x4A2], tx))

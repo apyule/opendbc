@@ -205,6 +205,10 @@ class CarInterface(CarInterfaceBase):
 
       if 0x53E in fingerprint[2]:
         ret.flags |= HyundaiFlagsSP.HAS_LKAS12.value
+        if (stock_cp.flags & HyundaiFlags.CAMERA_SCC) and fingerprint[2][0x53E] == 8:
+          ret.flags |= HyundaiFlagsSP.CAMERA_SCC_LKAS12.value
+          if fingerprint[2].get(0x42D) == 8:
+            ret.flags |= HyundaiFlagsSP.HAS_CAM_0X42D.value
 
     if ret.flags & HyundaiFlagsSP.CCNC and not lka_steering:
       ret.safetyParam |= HyundaiSafetyFlagsSP.CCNC
